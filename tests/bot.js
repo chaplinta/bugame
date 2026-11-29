@@ -271,7 +271,6 @@
         if (d < 150 && d > 40) return { goal: null };
         return { goal: { x: s.x + (p.x < s.x ? -100 : 100), y: cy } };
       }
-      if (s && s.id === 'fly') return Math.abs(s.ax - p.x) < 26 ? { goal: null, act: p.onGround } : { goal: { x: s.ax, y: cy } };   // jump at the daddy-long-legs
       // the road: wait on the kerb or the island while anything is coming
       const ln = R.lanes.find(q => w.x > q.x && p.x > q.x - 186 && p.x < q.x - 98);
       if (ln && ln.t < 1.9 && ln.t > -0.35) return { goal: null };

@@ -229,19 +229,10 @@ LondonArt.more.ldn_fox = {
     }
     for (const s of L.spots) {
       if (!see(s.x)) continue;
-      if (s.prey && s.kind === 'snack' && !s.done) {
-        if (s.up) { const w = Math.sin(t * 9) * 3; ctx.strokeStyle = '#d88a8a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(s.x, F + 2); ctx.quadraticCurveTo(s.x + w, F - 9, s.x - w * 0.6, F - 17); ctx.stroke(); ctx.strokeStyle = '#b86a6a'; ctx.lineWidth = 1; for (const dy of [-5, -9, -13]) { ctx.beginPath(); ctx.moveTo(s.x - 2 + w * 0.3, F + dy); ctx.lineTo(s.x + 2 + w * 0.3, F + dy); ctx.stroke(); } }
-        else { ctx.fillStyle = '#4a3420'; ctx.beginPath(); ctx.ellipse(s.x, F - 1, 6, 2.4, 0, 0, TAU); ctx.fill(); for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(s.x - 5 + k * 3.4, F - 3 - (k % 2), 1.6, 0, TAU); ctx.fill(); } }   // a worm cast
-      } else if (s.kind === 'mouse' && !s.done) {
+      if (s.kind === 'mouse' && !s.done) {
         const q = Math.sin(t * 22) * (s.up ? 2.2 : 0.8);
         ctx.strokeStyle = '#5a8a3a'; ctx.lineWidth = 2; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(s.x + k * 7, F); ctx.quadraticCurveTo(s.x + k * 8 + q, F - 22, s.x + k * 9 + q * 2, F - 36 - (k & 1) * 6); ctx.stroke(); }
         if (s.up) { Game.drawSprite('mouseSide', { x: s.x, y: F - 1, angle: 0, face: p.x < s.x ? 1 : -1, flat: true, moving: false }, 1.2); const k = (t * 1.6) % 1; ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 - k * 0.8) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, F - 10, 10 + k * 26, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
-      } else if (s.id === 'fly' && !s.done) {   // a daddy-long-legs under the light
-        ctx.save(); ctx.translate(s.x, s.y);
-        ctx.strokeStyle = 'rgba(70,56,40,.9)'; ctx.lineWidth = 0.9; for (const k of [-1, 1]) for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.moveTo(j * 3 - 3, 0); ctx.lineTo(k * (9 + j * 3), 7 + j * 2); ctx.lineTo(k * (12 + j * 4), 20 + j); ctx.stroke(); }
-        ctx.fillStyle = '#8a6a48'; ctx.beginPath(); ctx.ellipse(-4, 0, 9, 2, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(6, -0.5, 2.4, 0, TAU); ctx.fill();
-        ctx.fillStyle = 'rgba(230,230,240,.5)'; const b = Math.sin(t * 60) * 0.5; for (const k of [-1, 1]) { ctx.beginPath(); ctx.ellipse(0, -5 * k * (0.6 + b * k), 3, 10, k * 0.5, 0, TAU); ctx.fill(); }
-        ctx.restore();
       } else if (s.kind === 'toy') {   // toys for the cubs: where they lie (the ball and the teddy are drawn by the engine)
         if (g.toy !== s) {
           if (s.id === 'welly') LDN2.welly(ctx, s.x, F, 1); else if (s.id === 'chew') LDN2.chew(ctx, s.x, F - 5, 1);

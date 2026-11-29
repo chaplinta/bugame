@@ -325,29 +325,28 @@ Object.assign(Missions, {
   }),
 
   // ------------------------------------------------------------------ 8. The fox
-  // Not a bug, but about a fifth of what a London fox eats is worms, beetles and other small creatures. Trot and
-  // jump through the gardens: stand still to hear a worm, then pounce; snap a daddy-long-legs out of the air; pounce
-  // on a mouse; cross the road between the cars and the night bus; get past the cat; and take the mouse home to the
-  // cubs under the shed.
+  // Not a bug: a vixen with cubs to feed, out on a London street at night. Trot and jump through the gardens; in the
+  // long grass stand still to hear a mouse, then pounce; cross the road between the cars and the night bus; get past
+  // the cat; and take the mouse home to the cubs under the shed. (Till 3.24 she also ate worms and a
+  // daddy-long-legs. Foxes do, but the owner wanted the bug-eating out: docs/facts.md, the fox.)
   // Toys for the cubs, a small game of its own (foxes really do carry shoes, balls and dog chews home): four things
   // lie along the street, the welly, a chewed ball, Rex's chew toy and the lost teddy. Take one (one at a time: it is
   // in her mouth) and carry it to the den. A fright makes her drop it where she stands: Rex's bark, the cat's swipe,
   // a near miss on the road. Go back and Take it again. The first toy home is one of the two cheeky extras.
   ldn_fox: ldnPart({
     id: 'ldn_fox', kind: 'fox', stage: 'Fox', place: 'A south London street, a spring night', sprite: 'fox', bg: 'ldnStreet', scale: 1.5,
-    world: { w: 4300, h: 600 }, action: 'Jump', later1: 'town', later2: 'fifth', zoom: [1, 1.2],
+    world: { w: 4300, h: 600 }, action: 'Jump', later1: 'town', zoom: [1, 1.2],
     sex: 'You are a vixen, a female fox, with cubs to feed.',
     facts: [
       'Thousands of foxes live in London. They are out mostly from dusk till dawn.',
-      'A fox is not a bug, but it eats lots of them: worms, beetles and daddy-long-legs.',
-      'Foxes hunt with their ears. They can hear a worm moving in the grass.',
+      'Foxes hunt with their ears. A fox finds a mouse by the sounds it makes.',
+      'Town foxes often catch pigeons and rats.',
     ],
     how: [
       'Trot left and right with the pad in the corner, or the arrow keys. Press Jump to jump up onto walls and bins.',
-      'On the grass, stand still and listen. When a worm comes up, press Pounce!',
-      'Jump to snap the daddy-long-legs by the porch light. In the long grass, stand still, listen for the mouse, and Pounce.',
+      'In the long grass, stand still and listen for the mouse. When it squeaks, press Pounce!',
       'At the road, wait on the kerb till the lights have gone by, then run to the island in the middle. Don’t walk past the cat while it’s awake.',
-      'Catch three snacks and a mouse, and take the mouse home to your cubs under the shed. Two cheeky extras are hidden here!',
+      'Catch the mouse and take it home to your cubs under the shed. Two cheeky extras are hidden here!',
       'Cubs love toys. Press Take at a welly, a ball, a dog’s toy or a teddy and carry it home to them, one at a time. A fright makes you drop it!',
     ],
     discoveries: [{ key: 'd_ball', sprite: 'chewedBall', fx: 0.18, fy: 0.925 }, { key: 'd_feather', sprite: 'feather', color: '#8a8a94', band: '#5a5a66', fx: 0.6, fy: 0.925 }],
@@ -357,10 +356,6 @@ Object.assign(Missions, {
     factText: {
       start: 'You’re a red fox, a vixen with hungry cubs to feed. Thousands of foxes live in London’s streets and gardens.',
       town: 'Foxes moved into Britain’s towns in the 1930s, when lots of houses with gardens were built.',
-      fifth: 'About a fifth of what a London fox eats is worms, beetles and other small creatures.',
-      listen: 'Foxes find worms by sound. They hunt them on lawns on warm, damp nights.',
-      worm: 'She grips the worm in her front teeth and pulls it gently, so it doesn’t snap.',
-      crane: 'Foxes eat lots of beetles and daddy-long-legs, also called craneflies.',
       pounce: 'A fox finds a mouse by the sounds it makes. Then she leaps high into the air and lands on it from above.',
       shoes: 'Foxes really do steal shoes! They take shoes, balls and dog toys back to the den for the cubs to play with.',
       mark: 'Foxes leave their droppings on top of things, where other foxes will find them. It’s a smelly message.',
@@ -372,7 +367,7 @@ Object.assign(Missions, {
       win: 'Home! Town foxes often den under garden sheds. Four or five cubs are born in March, and both parents bring them food.',
     },
     level() {
-      const prey = (id, x, kind, o) => Object.assign({ id, kind, prey: true, off: true, x, y: 552, r: 175, ring: 26, verb: 'Pounce', pop: kind === 'mouse' ? 'Got the mouse!' : 'Slurp! A worm', fact: kind === 'mouse' ? 'pounce' : 'worm' }, o);
+      const prey = (id, x, kind, o) => Object.assign({ id, kind, prey: true, off: true, x, y: 552, r: 175, ring: 26, verb: 'Pounce', pop: 'Got the mouse!', fact: 'pounce' }, o);   // heard first, then pounced on
       const toy = (id, x, name, o) => Object.assign({ id, kind: 'toy', x, y: 540, r: 40, ring: 22, verb: 'Take', name }, o);   // something to carry home to the cubs
       return {
         w: 4300, floor: 560, start: [120, 560],
@@ -380,19 +375,16 @@ Object.assign(Missions, {
         ledges: [],
         hides: [],
         spots: [
-          prey('w1', 380, 'snack'), prey('w2', 660, 'snack'),
-          { id: 'fly', kind: 'snack', ax: 1300, ay: 436, x: 1300, y: 436, r: 42, moving: true, pop: 'Snap! A daddy-long-legs', fact: 'crane' },
           toy('ball', 774, 'ball'), toy('welly', 1520, 'welly', { r: 46, verb: 'Nick', say: 'Oi! My welly!', sayAt: [1470, 330] }), toy('chew', 1588, 'dog’s toy'), toy('teddy', 2219, 'teddy'),
           { id: 'post', kind: 'post', x: 2110, y: 540, r: 40, pop: 'Wee! That means: mine', fact: 'scent' },
           prey('mouse', 2520, 'mouse', { listen: 0.9 }),
-          prey('w3', 3720, 'snack'),
           { id: 'gnome', kind: 'gnome', x: 3920, y: 540, r: 44, verb: 'Poo', hold: 0.8, extra: true, pop: 'A message for other foxes!', fact: 'mark' },
-          { id: 'den', kind: 'den', x: 4120, y: 546, r: 50, need: { snack: 3, mouse: 1 }, goal: true, pop: 'Dinner!', fact: 'fifth' }],
-        need: { snack: 3, mouse: 1 },
+          { id: 'den', kind: 'den', x: 4120, y: 546, r: 50, need: { mouse: 1 }, goal: true, pop: 'Dinner!' }],
+        need: { mouse: 1 },
         road: { x0: 2760, x1: 3260, island: [2990, 3030], lanes: [{ x: 2876, every: 5.6, t: 3 }, { x: 3144, every: 6.8, t: 5.2 }] },
         cat: { x: 3510, y: 470 }, dog: { x: 1640, y: 560 },
         checkpoints: [[960, 560], [1740, 560], [2300, 560], [2740, 560], [3290, 560], [3660, 560]],
-        route: [[380, 560, 'w1'], [660, 560, 'w2'], [922, 470], [1300, 560, 'fly'], [1640, 560], [1780, 560], [1900, 474], [2110, 560, 'post'], [2520, 560, 'mouse'], [2740, 560], [3010, 560], [3290, 560], [3510, 470], [3720, 560, 'w3'], [4120, 560, 'den']],
+        route: [[922, 470], [1640, 560], [1780, 560], [1900, 474], [2110, 560, 'post'], [2520, 560, 'mouse'], [2740, 560], [3010, 560], [3290, 560], [3510, 470], [4120, 560, 'den']],
       };
     },
     CAT_R: 105,
@@ -458,11 +450,11 @@ Object.assign(Missions, {
       if (s.kind === 'toy') return this.take(g, s);   // a toy is never done: dropped, it can be taken again
       if (!s.prey) return this.finish(g, s);
       const p = g.player;
-      g.pounce = { s, t: 0, x0: p.x, y0: p.y, x1: s.x - (s.x > p.x ? 12 : -12), h: s.kind === 'mouse' ? 150 : 70, dur: s.kind === 'mouse' ? 0.7 : 0.45 };
+      g.pounce = { s, t: 0, x0: p.x, y0: p.y, x1: s.x - (s.x > p.x ? 12 : -12), h: 150, dur: 0.7 };
       p.face = s.x > p.x ? 1 : -1; Sound.play('jump');
     },
     done(g, s) {
-      if (s.prey) Sound.play(s.kind === 'mouse' ? 'score' : 'slurp');
+      if (s.prey) Sound.play('score');
       if (s.kind === 'gnome') Sound.play('raspberry');
       if (s.kind === 'den') { g.player.carry = null; this.give(g); }
     },
@@ -476,7 +468,7 @@ Object.assign(Missions, {
         p.x = J.x0 + (J.x1 - J.x0) * k; p.y = J.y0 - J.h * 4 * k * (1 - k); p.vx = 0; p.vy = 0; p.air = k < 1;
         if (k >= 1) { g.pounce = null; p.y = J.y0; this.finish(g, J.s); }
       }
-      // stand still and listen: a worm comes up (or the mouse squeaks); trot about and it's gone
+      // stand still and listen: the mouse squeaks; trot about and it's gone
       const still = p.onGround && Math.abs(p.vx) < 5 && !J;
       g.stillT = still ? g.stillT + dt : 0;
       p.listen = g.stillT > 0.25;
@@ -484,7 +476,7 @@ Object.assign(Missions, {
         const d = Math.abs(s.x - p.x);
         if (!s.up) {
           s.off = true;
-          if (d < 165 && d > 24 && g.stillT > (s.listen || 0.6)) { s.up = true; s.off = false; s.noise = 0; Sound.play('pick'); Game.pop(s.x, s.y - 34, s.kind === 'mouse' ? 'Squeak!' : 'A worm!', '#fff'); Game.fact('listen'); }
+          if (d < 165 && d > 24 && g.stillT > (s.listen || 0.6)) { s.up = true; s.off = false; s.noise = 0; Sound.play('pick'); Game.pop(s.x, s.y - 34, 'Squeak!', '#fff'); }
           else if (d < 200 && !still && !g.toldStill) { g.toldStill = true; g.toasts.unshift({ text: 'Stand still and listen… then press Pounce.', kind: 'hint' }); g.toastT = 0; }
         } else if (!J) {
           s.noise = still ? 0 : s.noise + dt;
@@ -532,8 +524,7 @@ Object.assign(Missions, {
       } else if (c.state === 'swipe') { c.t += dt; if (c.t > 0.8) { c.state = 'awake'; c.t = 2.5; } }
     },
     hud(g) {
-      const sn = Math.min(3, g.counts.snack || 0), mo = g.counts.mouse ? 1 : 0;
-      setHud(sn < 3 || !mo ? 'Snacks: ' + sn + ' / 3 · Mouse: ' + mo + ' / 1' : 'Take the mouse home to the cubs!', 'Toys: ' + g.toysHome + ' / ' + this.TOYS + ' · ' + this.stat(g));
+      setHud(!g.counts.mouse ? 'Mouse: 0 / 1' : 'Take the mouse home to the cubs!', 'Toys: ' + g.toysHome + ' / ' + this.TOYS + ' · ' + this.stat(g));
     },
   }),
 });

@@ -2235,7 +2235,7 @@ test('the pill woodlouse: Roll and uncurl, the sun dries her, two moults, bowlin
   check(p.errors.length === 0, p.errors.join('; '));
 });
 
-test('the fox: jump, stand still for a worm and pounce, the daddy-long-legs, the mouse, the road, the cat, toys carried home to the cubs, and the gnome', async (b) => {
+test('the fox: jump, stand still to hear the mouse and pounce, the road, the cat, toys carried home to the cubs, and the gnome', async (b) => {
   const p = await openGame(b);
   await p.evaluate(LDN_SHOWN);
   await startMission(p, 'ldn_fox', { noNet: true });
@@ -2244,17 +2244,7 @@ test('the fox: jump, stand still for a worm and pounce, the daddy-long-legs, the
     const { g, pl, m, L, at, put, btn } = ldnKit(), out = {}, F = L.floor, R = L.road, C = L.cat, cat = g.hz.cat;
     for (const ln of R.lanes) ln.t = 99;
     lstep(0.1); out.btn = btn(); lstep(0.05, { press: true }); lstep(0.25); out.jump = [pl.y < F - 60, !pl.onGround]; lstep(1);
-    // a worm: trot up and it stays down; stand still and up it comes; trot off and it's gone; Pounce is a leap
-    const w1 = at('w1'); put(w1.x - 190, F); lstep(0.45, { keys: ['arrowright'] }); out.down = !w1.up && w1.off;
-    put(w1.x - 100, F); lstep(0.9); out.up = [w1.up, btn(), shown.includes('A worm!'), g.seen.has('listen')];
-    lstep(0.6, { keys: ['arrowleft'] }); out.gone = [!w1.up, shown.includes('Gone!')];
-    put(w1.x - 100, F); lstep(0.9); lstep(0.05, { press: true }); out.leap = [!!g.pounce, m.locked(g), g.counts.snack || 0]; lstep(0.2); out.air = pl.y < F - 20; lstep(0.5);
-    out.worm = [g.counts.snack, Math.abs(pl.x - w1.x) < 20, shown.includes('Slurp! A worm'), pl.y === F];
-    // the daddy-long-legs: out of reach from the ground, snapped up with a jump
-    const fl = at('fly'); put(fl.ax, F); lstep(0.4); out.ground = !fl.done; lstep(0.05, { press: true }); lstep(0.6); out.fly = [fl.done, g.counts.snack];
-    // the mouse: listen for longer, a much higher leap, and then she carries it
-    const mo = at('mouse'); put(mo.x - 110, F); lstep(0.7); out.quiet = !mo.up; lstep(0.5); out.squeak = [mo.up, shown.includes('Squeak!')];
-    lstep(0.05, { press: true }); lstep(0.33); const top = pl.y; lstep(0.6); out.mouse = [g.counts.mouse, top < F - 110, pl.carry];
+    out.none = [L.spots.filter(q => q.kind === 'snack').length, JSON.stringify(L.need), document.getElementById('hudGoal').textContent];
     // the road: safe on the island as the bus goes by; in a lane, back to the kerb
     put(R.island[0] + 20, F); R.lanes[0].t = 0.3; R.lanes[1].t = 0.3; R.lanes[0].kind = 'bus'; lstep(0.6); out.island = g.lives;
     put(R.lanes[0].x + 30, F); R.lanes[0].t = 0.3; lstep(0.4); out.car = g.lives; R.lanes[0].t = 99; R.lanes[1].t = 99;
@@ -2280,21 +2270,28 @@ test('the fox: jump, stand still for a worm and pounce, the daddy-long-legs, the
     put(R.lanes[1].x + 30, F); R.lanes[1].t = 0.3; lstep(0.4); out.roadDrop = [g.toy, Math.abs(we.x - (R.lanes[1].x + 30)) < 3, hearts - g.lives]; R.lanes[1].t = 99;
     // the teddy is the level's lost thing, the ball its discovery: found as before, then taken, and they go with her
     put(ted.x, F); lstep(0.15); out.tedFound = [g.secret.found, btn()]; lstep(0.05, { press: true }); lstep(0.05); out.ted = [g.toy === ted, g.secret.x < 0];
-    // home without dinner: a cub has it, the first one is a cheeky extra, and she can go back for another
+    // home without the mouse: a cub has it, the first one is a cheeky extra, and she can go back for another
     shown.length = 0; put(den.x - 30, F); lstep(0.2);
     out.give = [g.toy, g.toysHome, g.extras, ted.home, Math.abs(g.secret.x - den.x) < 160, shown.includes('A new toy!'), shown.includes('Cheeky! ★'), !!g.homeSafe, document.getElementById('hudExtra').textContent];
+    // the mouse: trot up and it keeps quiet; stand still and it squeaks; trot off and it's gone; Pounce is a high leap, and then she carries it
+    const mo = at('mouse'); put(mo.x - 190, F); lstep(0.45, { keys: ['arrowright'] }); out.down = !mo.up && mo.off;
+    put(mo.x - 110, F); lstep(0.7); out.quiet = !mo.up; lstep(0.5); out.squeak = [mo.up, btn(), shown.includes('Squeak!')];
+    lstep(0.6, { keys: ['arrowleft'] }); out.gone = [!mo.up, shown.includes('Gone!')];
+    put(mo.x - 110, F); lstep(1.2); lstep(0.05, { press: true }); out.leap = [!!g.pounce, m.locked(g), g.counts.mouse || 0];
+    lstep(0.33); const top = pl.y; lstep(0.6);
+    out.mouse = [g.counts.mouse, top < F - 110, pl.carry, Math.abs(pl.x - mo.x) < 20, shown.includes('Got the mouse!'), pl.y === F, g.seen.has('pounce'), document.getElementById('hudGoal').textContent];
     put(ball.x, F); lstep(0.15); out.ballFound = find.found; lstep(0.05, { press: true }); lstep(0.05); out.ball = [g.toy === ball, find.x < 0];
     const gn = at('gnome'); put(gn.x, F); lstep(1, { held: true }); out.gnome = [g.extras, g.seen.has('mark')];
-    // home with dinner and the ball: the toy counts first, then the level is won
-    shown.length = 0; g.counts.snack = 3; put(den.x, F); lstep(0.2);
+    // home with the mouse and the ball: the toy counts first, then the level is won
+    shown.length = 0; put(den.x, F); lstep(0.2);
     out.home = [!!g.homeSafe, m.stars(g), pl.carry, g.toysHome, shown.includes('Cheeky! ★'), m.endLine(g), g.toy];
     out.clear = L.spots.filter(q => q.kind === 'toy').every(q => !L.solids.some(k => k[1] + k[3] >= F - 20 && q.x > k[0] - 60 && q.x < k[0] + k[2] + 60));
     return out;
   });
   check(r.btn === 'Jump' && r.jump[0] && r.jump[1], 'the jump: ' + JSON.stringify(r));
-  check(r.down && r.up[0] && r.up[1] === 'Pounce' && r.up[2] && r.up[3] && r.gone[0] && r.gone[1], 'listening for a worm: ' + JSON.stringify(r));
-  check(r.leap[0] && r.leap[1] && r.leap[2] === 0 && r.air && r.worm[0] === 1 && r.worm[1] && r.worm[2] && r.worm[3], 'the pounce: ' + JSON.stringify(r));
-  check(r.ground && r.fly[0] && r.fly[1] === 2 && r.quiet && r.squeak[0] && r.squeak[1] && r.mouse[0] === 1 && r.mouse[1] && r.mouse[2] === 'mouse', 'the daddy-long-legs and the mouse: ' + JSON.stringify(r));
+  check(r.none[0] === 0 && r.none[1] === '{"mouse":1}' && /^Mouse: 0 \/ 1$/.test(r.none[2]), 'nothing to eat but the mouse: ' + JSON.stringify(r.none));
+  check(r.down && r.quiet && r.squeak[0] && r.squeak[1] === 'Pounce' && r.squeak[2] && r.gone[0] && r.gone[1], 'listening for the mouse: ' + JSON.stringify(r));
+  check(r.leap[0] && r.leap[1] && r.leap[2] === 0 && r.mouse[0] === 1 && r.mouse[1] && r.mouse[2] === 'mouse' && r.mouse[3] && r.mouse[4] && r.mouse[5] && r.mouse[6] && /Take the mouse home/.test(r.mouse[7]), 'the pounce: ' + JSON.stringify(r));
   check(r.island === 3 && r.car === 2 && r.hiss[0] && r.hiss[1] === 2 && r.hiss[2] && r.hiss[3] && r.asleep, 'the road and the cat: ' + JSON.stringify(r));
   check(r.wellyBtn === 'Nick' && r.welly[0] && r.welly[1] === 0 && r.welly[2] && r.welly[3] && r.welly[4] && /Toys: 0 \/ 4/.test(r.welly[5]), 'taking the welly: ' + JSON.stringify(r.welly));
   check(r.full[0] === 'Jump' && r.full[1] && r.full[2], 'a second toy with her mouth full: ' + JSON.stringify(r.full));
@@ -2302,8 +2299,8 @@ test('the fox: jump, stand still for a worm and pounce, the daddy-long-legs, the
   check(r.catDrop[0] === null && r.catDrop[1] === 3330 && !r.catDrop[2], 'the cat’s swipe: ' + JSON.stringify(r.catDrop));
   check(r.roadDrop[0] === null && r.roadDrop[1] && r.roadDrop[2] === 1, 'a near miss: ' + JSON.stringify(r.roadDrop));
   check(r.tedFound[0] && r.tedFound[1] === 'Take' && r.ted[0] && r.ted[1] && r.ballFound && r.ball[0] && r.ball[1], 'the teddy and the ball: ' + JSON.stringify([r.tedFound, r.ted, r.ballFound, r.ball]));
-  check(r.give[0] === null && r.give[1] === 1 && r.give[2] === 1 && r.give[3] && r.give[4] && r.give[5] && r.give[6] && !r.give[7] && /Toys: 1 \/ 4/.test(r.give[8]), 'a toy home without dinner: ' + JSON.stringify(r.give));
-  check(r.gnome[0] === 2 && r.gnome[1] && r.home[0] && r.home[1] === 3 && r.home[2] === null && r.home[3] === 2 && !r.home[4] && /Toys for the cubs: 2 of 4/.test(r.home[5]) && r.home[6] === null && r.clear, 'the gnome, and home with dinner and a toy: ' + JSON.stringify([r.gnome, r.home, r.clear]));
+  check(r.give[0] === null && r.give[1] === 1 && r.give[2] === 1 && r.give[3] && r.give[4] && r.give[5] && r.give[6] && !r.give[7] && /Toys: 1 \/ 4/.test(r.give[8]), 'a toy home without the mouse: ' + JSON.stringify(r.give));
+  check(r.gnome[0] === 2 && r.gnome[1] && r.home[0] && r.home[1] === 3 && r.home[2] === null && r.home[3] === 2 && !r.home[4] && /Toys for the cubs: 2 of 4/.test(r.home[5]) && r.home[6] === null && r.clear, 'the gnome, and home with the mouse and a toy: ' + JSON.stringify([r.gnome, r.home, r.clear]));
   check(p.errors.length === 0, p.errors.join('; '));
 });
 
